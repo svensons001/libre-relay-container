@@ -1,79 +1,19 @@
-Bitcoin Core integration/staging tree
-=====================================
+# Libre Relay v30.2 — Docker container
 
-https://bitcoincore.org
+Docker build and Compose deployment for the Libre Relay v30.2 node with IPC and ZMQ enabled.
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+## Source and licensing
 
-What is Bitcoin Core?
----------------------
+This repository is based on Peter Todd's public Bitcoin source tree, repository [petertodd/bitcoin](https://github.com/petertodd/bitcoin), branch libre-relay-v30.2, commit cc683a8ab82590b6fa0bab82bc5c349aeb786464 (verified branch head). The upstream source and its third-party notices remain in this repository; retain the notices in COPYING and other license files.
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+The container recipe, Compose configuration, and original deployment documentation are Copyright (c) 2026 Sven Hotzkow and MIT-licensed under LICENSE. The built image carries the upstream COPYING notice next to its installed binaries. The custom MIT license does not replace upstream or third-party licenses.
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+## Build and start
 
-License
--------
+Requires Docker Engine with Compose and an existing Docker network shared with any peer services. The sample publishes no RPC, IPC, or ZMQ ports on the host. Keep RPC/IPC private and limit RPC access to trusted peers on the configured Docker network.
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/license/MIT.
+    cp .env.example .env
+    # Adapt LIBRE_RELAY_DATA, BITCOIN_DOCKER_NETWORK, and RPC_ALLOW_CIDR.
+    docker compose -f compose.yml up -d --build
 
-Development Process
--------------------
-
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
-
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
-
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
-
-Testing
--------
-
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
-
-### Automated Testing
-
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
-
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
-
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
-
-### Manual Quality Assurance (QA) Testing
-
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+Defaults use /var/lib/libre-relay/data and an external Docker network named bitcoin. Create or select the intended network before starting. Generated chain data and .env are excluded from Git.

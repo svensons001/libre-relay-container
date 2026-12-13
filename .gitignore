@@ -26,3 +26,9 @@ target/
 /guix-build-*
 
 /ci/scratch/
+
+.env
+*.env
+!*.env.example
+__pycache__/
+*.py[cod]

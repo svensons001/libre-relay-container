@@ -1,0 +1,32 @@
+services:
+  libre-relay:
+    build:
+      context: .
+      dockerfile: Dockerfile.ipc-zmq
+    image: libre-relay:v30.2-ipc-zmq
+    container_name: libre-relay
+    restart: unless-stopped
+    command:
+      - -printtoconsole
+      - -datadir=/data/.bitcoin
+      - -prune=${PRUNE_MIB:-0}
+      - -txindex=1
+      - -ipcbind=unix
+      - -server
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=${RPC_ALLOW_CIDR:-172.18.0.0/16}
+      - -zmqpubrawblock=tcp://0.0.0.0:28332
+      - -zmqpubrawtx=tcp://0.0.0.0:28333
+    volumes:
+      - ${LIBRE_RELAY_DATA:-/var/lib/libre-relay/data}:/data/.bitcoin
+    networks:
+      - bitcoin
+    expose:
+      - "8333"
+      - "28332"
+      - "28333"
+
+networks:
+  bitcoin:
+    external: true
+    name: ${BITCOIN_DOCKER_NETWORK:-bitcoin}
